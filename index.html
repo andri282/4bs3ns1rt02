@@ -7,51 +7,79 @@
     <script src="https://cdn.tailwindcss.com"></script>
   </head>
   <body class="bg-gray-100 min-h-screen p-4 md:p-8 font-sans">
-    <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6 mt-10">
-      <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Poskamling Digital 🔦</h2>
+    <div class="max-w-2xl mx-auto mt-6">
+      <h2 class="text-3xl font-bold text-center text-gray-800 mb-6">Poskamling Digital 🔦</h2>
 
-      <div class="mb-5">
-        <label for="pilihHari" class="block text-sm font-medium text-gray-700 mb-2">Pilih Hari Ronda</label>
-        <select id="pilihHari" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-blue-500 focus:border-blue-500" onchange="loadJadwal()">
-          <option value="">-- Pilih Hari --</option>
-          <option value="Senin">Senin</option>
-          <option value="Selasa">Selasa</option>
-          <option value="Rabu">Rabu</option>
-          <option value="Kamis">Kamis</option>
-          <option value="Jumat">Jumat</option>
-          <option value="Sabtu">Sabtu</option>
-          <option value="Minggu">Minggu</option>
-        </select>
+      <div class="flex mb-6 bg-white rounded-lg shadow overflow-hidden">
+        <button id="btnTabInput" onclick="switchTab('input')" class="w-1/2 py-3 font-bold text-white bg-blue-600 transition-colors">Input Absen</button>
+        <button id="btnTabDash" onclick="switchTab('dash')" class="w-1/2 py-3 font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors">Dashboard Warga</button>
       </div>
 
-      <form id="formAbsen" class="hidden">
-        <div class="mb-4">
-          <h3 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-3">Daftar Warga Jaga: <span id="labelHari" class="text-blue-600"></span></h3>
-          <p class="text-xs text-gray-500 mb-4">*Centang warga yang HADIR. Yang tidak dicentang otomatis kena denda 50rb.</p>
-
-          <div id="listWarga" class="space-y-3"></div>
+      <div id="tabInput" class="bg-white rounded-xl shadow-md overflow-hidden p-6 block">
+        <div class="mb-5">
+          <label for="pilihHari" class="block text-sm font-medium text-gray-700 mb-2">Pilih Hari Ronda</label>
+          <select id="pilihHari" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-blue-500 focus:border-blue-500" onchange="loadJadwal()">
+            <option value="">-- Pilih Hari --</option>
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+            <option value="Minggu">Minggu</option>
+          </select>
         </div>
 
-        <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-200 shadow-lg">Buat Laporan & Simpan</button>
-      </form>
+        <form id="formAbsen" class="hidden">
+          <div class="mb-4">
+            <h3 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-3">Daftar Warga Jaga: <span id="labelHari" class="text-blue-600"></span></h3>
+            <p class="text-xs text-gray-500 mb-4">*Centang warga yang HADIR. Yang tidak dicentang otomatis kena denda 50rb.</p>
+            <div id="listWarga" class="space-y-3"></div>
+          </div>
+          <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-200 shadow-lg">Buat Laporan & Simpan</button>
+        </form>
 
-      <div id="hasilLaporan" class="hidden mt-6 border-t pt-4">
-        <h3 class="text-sm font-bold text-gray-700 mb-2">Hasil Laporan (Siap Copy ke WA):</h3>
-        <textarea id="teksWA" class="w-full h-40 p-3 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-800 mb-3" readonly></textarea>
+        <div id="hasilLaporan" class="hidden mt-6 border-t pt-4">
+          <h3 class="text-sm font-bold text-gray-700 mb-2">Hasil Laporan (Siap Copy ke WA):</h3>
+          <textarea id="teksWA" class="w-full h-40 p-3 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-800 mb-3" readonly></textarea>
+          <button onclick="copyTeks()" type="button" class="w-full bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600 transition flex justify-center items-center gap-2">Copy Text WhatsApp</button>
+          <div id="notifCopy" class="text-center text-sm text-green-600 font-semibold mt-2 hidden">Teks berhasil di-copy!</div>
+        </div>
+      </div>
 
-        <button onclick="copyTeks()" type="button" class="w-full bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600 transition duration-200 flex justify-center items-center gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
-            <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
-          </svg>
-          Copy Text WhatsApp
+      <div id="tabDash" class="bg-white rounded-xl shadow-md overflow-hidden p-6 hidden">
+        <h3 class="text-lg font-semibold text-gray-700 border-b pb-2 mb-4">Rekap Absen & Denda</h3>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+              <tr>
+                <th scope="col" class="px-4 py-3">Tanggal</th>
+                <th scope="col" class="px-4 py-3">Hari</th>
+                <th scope="col" class="px-4 py-3">Hadir</th>
+                <th scope="col" class="px-4 py-3">Bolos (Denda)</th>
+                <th scope="col" class="px-4 py-3">Total Rp</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardBody">
+              <tr>
+                <td colspan="5" class="text-center py-4">Memuat data...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button onclick="fetchDashboardData()" class="mt-4 text-sm text-blue-600 hover:underline flex items-center gap-1">
+          <span>🔄 Refresh Data</span>
         </button>
-        <div id="notifCopy" class="text-center text-sm text-green-600 font-semibold mt-2 hidden">Teks berhasil di-copy!</div>
       </div>
     </div>
 
     <script>
-      // --- GANTI JADWAL NAMA WARGA DI SINI ---
+      // --- GANTI PAKE URL WEB APP GOOGLE APPS SCRIPT LO ---
+      const GAS_URL = "https://script.google.com/macros/s/AKfycby4GSxv2aAMmT8f6BHa6dKh5vqGhPqKeMOfM1xak-I0n7sYF7pAZcuRDUUIFYz1A7r-Ew/exec";
+
+      // --- DATA WARGA SEMENTARA ---
       const jadwalRonda = {
         Senin: [
           { id: "s1", nama: "Budi Santoso" },
@@ -84,9 +112,73 @@
         ],
       };
 
-      // --- JANGAN LUPA PASTE URL WEB APP GOOGLE APPS SCRIPT LO DI BAWAH INI ---
-      const GAS_URL = "https://script.google.com/macros/s/AKfycby4GSxv2aAMmT8f6BHa6dKh5vqGhPqKeMOfM1xak-I0n7sYF7pAZcuRDUUIFYz1A7r-Ew/exec";
+      // --- FUNGSI PINDAH TABS ---
+      function switchTab(tab) {
+        const tabInput = document.getElementById("tabInput");
+        const tabDash = document.getElementById("tabDash");
+        const btnTabInput = document.getElementById("btnTabInput");
+        const btnTabDash = document.getElementById("btnTabDash");
 
+        if (tab === "input") {
+          tabInput.classList.remove("hidden");
+          tabDash.classList.add("hidden");
+
+          btnTabInput.className = "w-1/2 py-3 font-bold text-white bg-blue-600 transition-colors";
+          btnTabDash.className = "w-1/2 py-3 font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors";
+        } else {
+          tabInput.classList.add("hidden");
+          tabDash.classList.remove("hidden");
+
+          btnTabInput.className = "w-1/2 py-3 font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors";
+          btnTabDash.className = "w-1/2 py-3 font-bold text-white bg-blue-600 transition-colors";
+
+          // Load data tiap kali tab dashboard dibuka
+          fetchDashboardData();
+        }
+      }
+
+      // --- FUNGSI DASHBOARD (Ambil dari Sheets) ---
+      async function fetchDashboardData() {
+        const tbody = document.getElementById("dashboardBody");
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-gray-500">⏳ Sedang menarik data dari database...</td></tr>';
+
+        if (GAS_URL.includes("GANTI_PAKE_URL")) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-red-500 font-bold">❌ URL Google Apps Script belum dimasukkan!</td></tr>';
+          return;
+        }
+
+        try {
+          const response = await fetch(GAS_URL);
+          const data = await response.json();
+
+          tbody.innerHTML = "";
+
+          if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-gray-500">Belum ada data ronda yang terekap.</td></tr>';
+            return;
+          }
+
+          // Kita reverse (balik) datanya biar absen paling baru ada di baris paling atas
+          data.reverse().forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.className = "border-b hover:bg-gray-50 transition";
+
+            tr.innerHTML = `
+            <td class="px-4 py-3 whitespace-nowrap text-gray-900">${row.tanggal}</td>
+            <td class="px-4 py-3 font-medium">${row.hari}</td>
+            <td class="px-4 py-3 text-green-600 text-xs">${row.hadir || "-"}</td>
+            <td class="px-4 py-3 text-red-600 text-xs font-semibold">${row.bolos || "-"}</td>
+            <td class="px-4 py-3 font-bold text-gray-800">${row.denda}</td>
+          `;
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error(err);
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-red-500">Gagal memuat data. Cek koneksi internet.</td></tr>';
+        }
+      }
+
+      // --- FUNGSI INPUT ABSEN (Sama kayak sebelumnya) ---
       const selectHari = document.getElementById("pilihHari");
       const formAbsen = document.getElementById("formAbsen");
       const listWarga = document.getElementById("listWarga");
@@ -95,12 +187,10 @@
       const teksWA = document.getElementById("teksWA");
       const notifCopy = document.getElementById("notifCopy");
 
-      // Fungsi memunculkan list nama pas hari dipilih
       function loadJadwal() {
         const hari = selectHari.value;
         listWarga.innerHTML = "";
         hasilLaporan.classList.add("hidden");
-        notifCopy.classList.add("hidden");
 
         if (hari && jadwalRonda[hari]) {
           labelHari.textContent = hari;
@@ -111,9 +201,7 @@
             item.className = "flex items-center p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 cursor-pointer";
             item.innerHTML = `
             <input type="checkbox" id="${warga.id}" value='${JSON.stringify(warga)}' class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer">
-            <label for="${warga.id}" class="ml-3 text-sm font-medium text-gray-900 w-full cursor-pointer">
-              ${warga.nama}
-            </label>
+            <label for="${warga.id}" class="ml-3 text-sm font-medium text-gray-900 w-full cursor-pointer">${warga.nama}</label>
           `;
             listWarga.appendChild(item);
           });
@@ -122,86 +210,46 @@
         }
       }
 
-      // Fungsi pas tombol submit diklik
       formAbsen.addEventListener("submit", async function (e) {
         e.preventDefault();
-
         const hari = selectHari.value;
         const tanggalFormat = new Date().toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
         const tanggalDB = new Date().toISOString().split("T")[0];
 
-        const checkboxes = document.querySelectorAll('#listWarga input[type="checkbox"]');
-
-        let hadir = [];
-        let bolos = [];
-
-        checkboxes.forEach((box) => {
+        let hadir = [],
+          bolos = [];
+        document.querySelectorAll('#listWarga input[type="checkbox"]').forEach((box) => {
           const dataWarga = JSON.parse(box.value);
-          if (box.checked) {
-            hadir.push(dataWarga.nama);
-          } else {
-            bolos.push(dataWarga.nama);
-          }
+          box.checked ? hadir.push(dataWarga.nama) : bolos.push(dataWarga.nama);
         });
 
-        // Data buat dikirim ke Sheets
-        const payload = {
-          tanggal: tanggalDB,
-          hari: hari,
-          daftarHadir: hadir,
-          daftarBolos: bolos,
-          totalDenda: bolos.length * 50000,
-        };
+        const payload = { tanggal: tanggalDB, hari: hari, daftarHadir: hadir, daftarBolos: bolos, totalDenda: bolos.length * 50000 };
 
-        // Loading tombol
         const btnSubmit = document.querySelector('button[type="submit"]');
         const textAsli = btnSubmit.innerHTML;
         btnSubmit.innerHTML = "Merekap data...";
         btnSubmit.disabled = true;
 
-        // Kirim ke Google Apps Script
         try {
-          if (GAS_URL.includes("GANTI_PAKE_URL")) {
-            console.log("URL GAS belum diubah, skip kirim ke Sheets.");
-          } else {
-            await fetch(GAS_URL, {
-              method: "POST",
-              // Menggunakan mode no-cors agar tidak nyangkut di error CORS policy browser
-              mode: "no-cors",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify(payload),
-            });
-            console.log("Data dikirim ke background Sheets.");
+          if (!GAS_URL.includes("https://script.google.com/macros/s/AKfycby4GSxv2aAMmT8f6BHa6dKh5vqGhPqKeMOfM1xak-I0n7sYF7pAZcuRDUUIFYz1A7r-Ew/exec")) {
+            await fetch(GAS_URL, { mode: "no-cors", method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
           }
         } catch (err) {
-          console.error("Error ngirim data: ", err);
+          console.error(err);
         } finally {
           btnSubmit.innerHTML = textAsli;
           btnSubmit.disabled = false;
         }
 
-        // Generate teks untuk WhatsApp
-        let pesan = `*LAPORAN RONDA RT*\n`;
-        pesan += `Hari/Tanggal: ${tanggalFormat}\n\n`;
-
-        pesan += `✅ *Hadir Jaga:*\n`;
-        pesan += hadir.length > 0 ? hadir.map((nama, idx) => `${idx + 1}. ${nama}`).join("\n") : `- Nihil`;
-        pesan += `\n\n`;
-
-        pesan += `❌ *Tidak Hadir (Denda Rp 50.000):*\n`;
-        pesan += bolos.length > 0 ? bolos.map((nama, idx) => `${idx + 1}. ${nama}`).join("\n") : `- Nihil`;
-        pesan += `\n\n`;
-
-        pesan += `_Bagi warga yang tidak hadir, mohon kerjasamanya untuk menitipkan denda ke Bendahara/Kas RT. Uang denda akan digunakan untuk keperluan bersama._\n\n`;
-        pesan += `Terima kasih! 🙏`;
+        let pesan = `*LAPORAN RONDA RT*\nHari/Tanggal: ${tanggalFormat}\n\n`;
+        pesan += `✅ *Hadir Jaga:*\n${hadir.length > 0 ? hadir.map((nama, idx) => `${idx + 1}. ${nama}`).join("\n") : `- Nihil`}\n\n`;
+        pesan += `❌ *Tidak Hadir (Denda Rp 50.000):*\n${bolos.length > 0 ? bolos.map((nama, idx) => `${idx + 1}. ${nama}`).join("\n") : `- Nihil`}\n\n`;
+        pesan += `_Titipkan denda ke Bendahara/Kas RT._\nTerima kasih! 🙏`;
 
         teksWA.value = pesan;
         hasilLaporan.classList.remove("hidden");
       });
 
-      // Fungsi copy text
       function copyTeks() {
         teksWA.select();
         teksWA.setSelectionRange(0, 99999);
