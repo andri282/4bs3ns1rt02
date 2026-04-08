@@ -231,7 +231,7 @@
         btnSubmit.disabled = true;
 
         try {
-          if (!GAS_URL.includes("https://script.google.com/macros/s/AKfycby4GSxv2aAMmT8f6BHa6dKh5vqGhPqKeMOfM1xak-I0n7sYF7pAZcuRDUUIFYz1A7r-Ew/exec")) {
+          if (!GAS_URL.includes("GANTI_PAKE_URL")) {
             await fetch(GAS_URL, { mode: "no-cors", method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
           }
         } catch (err) {
