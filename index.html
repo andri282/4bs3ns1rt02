@@ -51,104 +51,180 @@
     </div>
 
     <script>
-      // Database jadwal warga
-      const jadwalRonda = {
-        Senin: [
-          { id: "s1", nama: "Budi Santoso" },
-          { id: "s2", nama: "Agus Setiawan" },
-          { id: "s3", nama: "Dimas Anggara" },
-        ],
-        Selasa: [
-          { id: "sl1", nama: "Iwan Fals" },
-          { id: "sl2", nama: "Joko Anwar" },
-        ],
-        // Tambahkan sampai Minggu...
-      };
+            // Database jadwal warga
+            const jadwalRonda = {
+              Senin: [
+                { id: "s1", nama: "Budi Santoso" },
+                { id: "s2", nama: "Agus Setiawan" },
+                { id: "s3", nama: "Dimas Anggara" },
+              ],
+              Selasa: [
+                { id: "sl1", nama: "Iwan Fals" },
+                { id: "sl2", nama: "Joko Anwar" },
+              ],
+              // Tambahkan sampai Minggu...
+            };
 
-      const selectHari = document.getElementById("pilihHari");
-      const formAbsen = document.getElementById("formAbsen");
-      const listWarga = document.getElementById("listWarga");
-      const labelHari = document.getElementById("labelHari");
-      const hasilLaporan = document.getElementById("hasilLaporan");
-      const teksWA = document.getElementById("teksWA");
-      const notifCopy = document.getElementById("notifCopy");
+            const selectHari = document.getElementById("pilihHari");
+            const formAbsen = document.getElementById("formAbsen");
+            const listWarga = document.getElementById("listWarga");
+            const labelHari = document.getElementById("labelHari");
+            const hasilLaporan = document.getElementById("hasilLaporan");
+            const teksWA = document.getElementById("teksWA");
+            const notifCopy = document.getElementById("notifCopy");
 
-      function loadJadwal() {
-        const hari = selectHari.value;
-        listWarga.innerHTML = "";
-        hasilLaporan.classList.add("hidden");
-        notifCopy.classList.add("hidden");
+            function loadJadwal() {
+              const hari = selectHari.value;
+              listWarga.innerHTML = "";
+              hasilLaporan.classList.add("hidden");
+              notifCopy.classList.add("hidden");
 
-        if (hari && jadwalRonda[hari]) {
-          labelHari.textContent = hari;
-          formAbsen.classList.remove("hidden");
+              if (hari && jadwalRonda[hari]) {
+                labelHari.textContent = hari;
+                formAbsen.classList.remove("hidden");
 
-          jadwalRonda[hari].forEach((warga) => {
-            const item = document.createElement("div");
-            item.className = "flex items-center p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 cursor-pointer";
-            item.innerHTML = `
-            <input type="checkbox" id="${warga.id}" value='${JSON.stringify(warga)}' class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer">
-            <label for="${warga.id}" class="ml-3 text-sm font-medium text-gray-900 w-full cursor-pointer">
-              ${warga.nama}
-            </label>
-          `;
-            listWarga.appendChild(item);
+                jadwalRonda[hari].forEach((warga) => {
+                  const item = document.createElement("div");
+                  item.className = "flex items-center p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 cursor-pointer";
+                  item.innerHTML = `
+                  <input type="checkbox" id="${warga.id}" value='${JSON.stringify(warga)}' class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 cursor-pointer">
+                  <label for="${warga.id}" class="ml-3 text-sm font-medium text-gray-900 w-full cursor-pointer">
+                    ${warga.nama}
+                  </label>
+                `;
+                  listWarga.appendChild(item);
+                });
+              } else {
+                formAbsen.classList.add("hidden");
+              }
+            }
+
+      formAbsen.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const hari = selectHari.value;
+            const tanggalFormat = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            // Tanggal buat disimpen ke database (format YYYY-MM-DD)
+            const tanggalDB = new Date().toISOString().split('T')[0];
+
+            const checkboxes = document.querySelectorAll('#listWarga input[type="checkbox"]');
+
+            let hadir = [];
+            let bolos = [];
+
+            checkboxes.forEach(box => {
+              const dataWarga = JSON.parse(box.value);
+              if (box.checked) {
+                hadir.push(dataWarga.nama);
+              } else {
+                bolos.push(dataWarga.nama);
+              }
+            });
+
+            // --- BAGIAN UPDATE WEBHOOK KE GOOGLE SHEETS ---
+            const payload = {
+              tanggal: tanggalDB,
+              hari: hari,
+              daftarHadir: hadir,
+              daftarBolos: bolos,
+              totalDenda: bolos.length * 50000
+            };
+
+            // GANTI PAKE URL WEB APP DARI GOOGLE APPS SCRIPT LO
+            const GAS_URL = 'https://script.google.com/macros/s/AKfycby4GSxv2aAMmT8f6BHa6dKh5vqGhPqKeMOfM1xak-I0n7sYF7pAZcuRDUUIFYz1A7r-Ew/exec';
+
+            // Tombol dibikin loading biar ga di-klik 2x
+            const btnSubmit = document.querySelector('button[type="submit"]');
+            const textAsli = btnSubmit.innerHTML;
+            btnSubmit.innerHTML = 'Menyimpan ke Sheets...';
+            btnSubmit.disabled = true;
+
+            try {
+              // Mode 'no-cors' kadang bikin respon ga kebaca, tapi aman buat write data.
+              // Kalau mau nangkep response sukses/gagal, pake mode default (ilangin no-cors)
+              await fetch(GAS_URL, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+              });
+              console.log("Data berhasil dikirim ke Sheets");
+            } catch (err) {
+              console.error("Gagal nyimpen data: ", err);
+              alert("Gagal menyimpan ke database, tapi laporan WA tetap dibuat.");
+            } finally {
+              // Balikin tombol ke semula
+              btnSubmit.innerHTML = textAsli;
+              btnSubmit.disabled = false;
+            }
+            // ----------------------------------------------
+
+            // Generate teks untuk WhatsApp
+            let pesan = `*LAPORAN RONDA RT*\n`;
+            pesan += `Hari/Tanggal: ${tanggalFormat}\n\n`;
+
+            pesan += `✅ *Hadir Jaga:*\n`;
+            pesan += hadir.length > 0 ? hadir.map((nama, idx) => `${idx + 1}. ${nama}`).join('\n') : `- Nihil`;
+            pesan += `\n\n`;
+
+            pesan += `❌ *Tidak Hadir (Denda Rp 50.000):*\n`;
+            pesan += bolos.length > 0 ? bolos.map((nama, idx) => `${idx + 1}. ${nama}`).join('\n') : `- Nihil`;
+            pesan += `\n\n`;
+
+            pesan += `_Bagi warga yang tidak hadir, mohon kerjasamanya untuk menitipkan denda ke Bendahara/Kas RT. Uang denda akan digunakan untuk keperluan bersama._\n\n`;
+            pesan += `Terima kasih! 🙏`;
+
+            // Tampilkan di Textarea
+            teksWA.value = pesan;
+            hasilLaporan.classList.remove('hidden');
           });
-        } else {
-          formAbsen.classList.add("hidden");
-        }
-      }
+              e.preventDefault();
 
-      formAbsen.addEventListener("submit", function (e) {
-        e.preventDefault();
+              const hari = selectHari.value;
+              const tanggal = new Date().toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+              const checkboxes = document.querySelectorAll('#listWarga input[type="checkbox"]');
 
-        const hari = selectHari.value;
-        const tanggal = new Date().toLocaleDateString("id-ID", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-        const checkboxes = document.querySelectorAll('#listWarga input[type="checkbox"]');
+              let hadir = [];
+              let bolos = [];
 
-        let hadir = [];
-        let bolos = [];
+              checkboxes.forEach((box) => {
+                const dataWarga = JSON.parse(box.value);
+                if (box.checked) {
+                  hadir.push(dataWarga.nama);
+                } else {
+                  bolos.push(dataWarga.nama);
+                }
+              });
 
-        checkboxes.forEach((box) => {
-          const dataWarga = JSON.parse(box.value);
-          if (box.checked) {
-            hadir.push(dataWarga.nama);
-          } else {
-            bolos.push(dataWarga.nama);
-          }
-        });
+              // Generate teks untuk WhatsApp
+              let pesan = `*LAPORAN RONDA RT*\n`;
+              pesan += `Hari/Tanggal: ${tanggal}\n\n`;
 
-        // Generate teks untuk WhatsApp
-        let pesan = `*LAPORAN RONDA RT*\n`;
-        pesan += `Hari/Tanggal: ${tanggal}\n\n`;
+              pesan += `✅ *Hadir Jaga:*\n`;
+              pesan += hadir.length > 0 ? hadir.map((nama, idx) => `${idx + 1}. ${nama}`).join("\n") : `- Nihil`;
+              pesan += `\n\n`;
 
-        pesan += `✅ *Hadir Jaga:*\n`;
-        pesan += hadir.length > 0 ? hadir.map((nama, idx) => `${idx + 1}. ${nama}`).join("\n") : `- Nihil`;
-        pesan += `\n\n`;
+              pesan += `❌ *Tidak Hadir (Denda Rp 50.000):*\n`;
+              pesan += bolos.length > 0 ? bolos.map((nama, idx) => `${idx + 1}. ${nama}`).join("\n") : `- Nihil`;
+              pesan += `\n\n`;
 
-        pesan += `❌ *Tidak Hadir (Denda Rp 50.000):*\n`;
-        pesan += bolos.length > 0 ? bolos.map((nama, idx) => `${idx + 1}. ${nama}`).join("\n") : `- Nihil`;
-        pesan += `\n\n`;
+              pesan += `_Bagi warga yang tidak hadir, mohon kerjasamanya untuk menitipkan denda ke Bendahara/Kas RT. Uang denda akan digunakan untuk keperluan bersama._\n\n`;
+              pesan += `Terima kasih! 🙏`;
 
-        pesan += `_Bagi warga yang tidak hadir, mohon kerjasamanya untuk menitipkan denda ke Bendahara/Kas RT. Uang denda akan digunakan untuk keperluan bersama._\n\n`;
-        pesan += `Terima kasih! 🙏`;
+              // Tampilkan di Textarea
+              teksWA.value = pesan;
+              hasilLaporan.classList.remove("hidden");
 
-        // Tampilkan di Textarea
-        teksWA.value = pesan;
-        hasilLaporan.classList.remove("hidden");
+              // Jika butuh dikirim ke Google Sheets, pasang script fetch() ke GAS URL di bawah sini nantinya
+            });
 
-        // Jika butuh dikirim ke Google Sheets, pasang script fetch() ke GAS URL di bawah sini nantinya
-      });
-
-      // Fungsi untuk copy ke clipboard
-      function copyTeks() {
-        teksWA.select();
-        teksWA.setSelectionRange(0, 99999); // Untuk support HP
-        navigator.clipboard.writeText(teksWA.value).then(() => {
-          notifCopy.classList.remove("hidden");
-          setTimeout(() => notifCopy.classList.add("hidden"), 3000);
-        });
-      }
+            // Fungsi untuk copy ke clipboard
+            function copyTeks() {
+              teksWA.select();
+              teksWA.setSelectionRange(0, 99999); // Untuk support HP
+              navigator.clipboard.writeText(teksWA.value).then(() => {
+                notifCopy.classList.remove("hidden");
+                setTimeout(() => notifCopy.classList.add("hidden"), 3000);
+              });
+            }
     </script>
   </body>
 </html>
